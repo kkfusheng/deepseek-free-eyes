@@ -127,17 +127,6 @@ vision 图片.png "..." --json        # 原始 JSON 输出
 | 超时/5xx/空响应 | 切下一通道；短期冷却 15s |
 | 全部失败 | 返回错误 + 尝试过哪些通道 |
 
-## 与 ds-vision-skill 的对比
-
-| 维度 | ds-vision-skill | deepseek-free-eyes |
-|---|---|---|
-| 降级 | 写在 SKILL.md，靠 Agent 自觉 | **代码自动执行** |
-| 入口 | 7 个脚本自己挑 | **一个 `vision` 命令** |
-| 依赖 | PowerShell / npm / 外部工具 | 核心纯 Python 标准库 |
-| 可观测性 | 无（作者自己外挂面板） | 内置 `vision stats` |
-| 安装 | 手动 Copy-Item 到 skills 目录 | `uv tool install` + AI 自动部署 |
-| 平台 | Windows only | 跨平台 |
-
 ## 隐私
 
 - 云端通道会把图片发送到智谱/百度服务器；
@@ -153,14 +142,6 @@ vision 图片.png "..." --json        # 原始 JSON 输出
 **Q：限流怎么办？** 什么都不用做，自动降级。`vision stats` 能看到降级次数和原因。
 
 **Q：图片太大？** 超过 15MB 会拒绝；PDF/长文档用 `vision doc` 走 MinerU。
-
-## 路线图
-
-- [x] V1：智谱全家桶 + MinerU + OCR + 缓存 + 统计 + self-test
-- [ ] 复杂任务关键词路由细化
-- [ ] Qwen-VL / Gemini 免费层通道（provider 接口已预留）
-- [ ] HTML 统计面板
-- [ ] PyInstaller 免安装版（双击即用）
 
 ## License
 
