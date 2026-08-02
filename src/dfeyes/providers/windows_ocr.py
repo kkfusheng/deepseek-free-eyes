@@ -93,7 +93,8 @@ class WindowsOcrProvider(Provider):
                 ps_path = f.name
             try:
                 proc = subprocess.run(
-                    ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps_path, "-ImagePath", image_path],
+                    ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps_path,
+                     "-ImagePath", image_path, "-Json"],
                     capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout,
                 )
             finally:
@@ -101,7 +102,12 @@ class WindowsOcrProvider(Provider):
             latency = int((time.monotonic() - start) * 1000)
             if proc.returncode != 0:
                 return ProviderResult(False, error=f"windows-ocr failed: {proc.stderr[-300:]}", error_kind="rejected", latency_ms=latency, attempts=attempts)
-            text = proc.stdout.strip()
+            import json as _json
+            try:
+                parsed = _json.loads(proc.stdout)
+                text = parsed.get("result", "").strip()
+            except Exception:
+                text = proc.stdout.strip()  # 非 JSON 时退化为原始输出
             if not text:
                 return ProviderResult(False, error="no text found", error_kind="empty", latency_ms=latency, attempts=attempts)
             return ProviderResult(True, text=text, latency_ms=latency, attempts=attempts)
