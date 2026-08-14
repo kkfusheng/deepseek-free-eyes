@@ -22,6 +22,7 @@ from . import cache, stats
 from .normalize import normalize_prompt
 from .providers import all_providers
 from .providers.baidu import BaiduOcrProvider
+from .providers.local import LocalProvider
 from .providers.mineru import MineruProvider
 from .providers.windows_ocr import WindowsOcrProvider
 from .providers.zhipu import ZhipuProvider
@@ -52,8 +53,8 @@ def _store_cached(img_hash: str, prompt: str, task_type: str, envelope: dict) ->
 
 # ---------- 通道池 ----------
 def image_pools():
-    simple = [ZhipuProvider("glm"), ZhipuProvider("glm-strong"), ZhipuProvider("glm-thinking")]
-    complex_ = [ZhipuProvider("glm-thinking"), ZhipuProvider("glm-strong"), ZhipuProvider("glm")]
+    simple = [ZhipuProvider("glm"), ZhipuProvider("glm-strong"), ZhipuProvider("glm-thinking"), LocalProvider()]
+    complex_ = [ZhipuProvider("glm-thinking"), ZhipuProvider("glm-strong"), ZhipuProvider("glm"), LocalProvider()]
     return simple, complex_
 
 
