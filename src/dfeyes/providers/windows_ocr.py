@@ -86,6 +86,9 @@ class WindowsOcrProvider(Provider):
         attempts = ["windows-ocr"]
         if not self.available():
             return ProviderResult(False, error="windows-ocr only available on Windows", error_kind="rejected", attempts=attempts)
+        # WinRT StorageFile.GetFileFromPathAsync 只接受反斜杠绝对路径；
+        # 正斜杠路径（如 Git Bash / Claude Code 传入 C:/...）会直接抛异常。
+        image_path = os.path.normpath(image_path)
         start = time.monotonic()
         try:
             with tempfile.NamedTemporaryFile("w", suffix=".ps1", delete=False, encoding="utf-8") as f:
